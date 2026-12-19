@@ -1,17 +1,18 @@
 # llm.efi
 
+[![CI](https://github.com/StefanRohringer/llm.efi/actions/workflows/ci.yml/badge.svg)](https://github.com/StefanRohringer/llm.efi/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0EA5E9.svg)](LICENSE)
 [![GPU: NVIDIA Turing SM75](https://img.shields.io/badge/NVIDIA-Turing%20SM75%20Verified-FF6B2B.svg)](#hardware-compatibility-matrix)
 [![Runtime: Zero OS / Zero CUDA](https://img.shields.io/badge/Runtime-UEFI%20Bare--Metal%20%7C%20Zero%20OS-10B981.svg)](#architecture)
 
 **Boot an LLM straight from a USB stick on an NVIDIA Turing GPU (`SM75`) — zero Linux, zero Windows, zero CUDA, zero `libc`.**
 
-Cold-boot an `x86_64` UEFI PC directly into a **3-tier Aerospace Glass Cockpit** running **`Qwen3.5-9B` (`Q4_K_M`)** on GDDR6 VRAM at **`41.6 tok/s` (`PEAK 41.7 tok/s`, `32 °C`, `4,797 / 8,192 MiB` VRAM)** — powered by a clean-room bare-metal **GSP-RM `535.113.01`**, **5-level `GMMU v2`**, **Copy-Engine DMA (`0xC5B5`)**, and **128-bit `SM75` DP4A SASS (`0xC5C0`)** engine compiled into a **`2.8 MB` ELF64** kernel and **`13 KB` UEFI PE32+ bootloader**.
+Cold-boot an `x86_64` UEFI PC directly into a **3-tier Aerospace Glass Cockpit** running **`Qwen3.5-9B` (`Q4_K_M`)** on GDDR6 VRAM at **`41.6 tok/s` (`PEAK 41.7 tok/s`, `30–32 °C`, `4,797 / 8,192 MiB` VRAM)** — powered by a clean-room bare-metal **GSP-RM `535.113.01`**, **5-level `GMMU v2`**, **Copy-Engine DMA (`0xC5B5`)**, and **128-bit `SM75` DP4A SASS (`0xC5C0`)** engine compiled into a **`2.8 MB` ELF64** kernel and **`13 KB` UEFI PE32+ bootloader**.
 
 ![llm.efi — Bare-Metal UEFI USB LLM on NVIDIA Turing (SM75), featuring real RTX 2070 SUPER capture at 41.6 tok/s](docs/llm-efi-hero.png)
 
 > **100% real-hardware proof:** The card above embeds the perspective-straightened photo of a physical **GeForce RTX 2070 SUPER (`TU104`, `10de:1e84`)** cold-booted from USB into `llm.efi` running **`Qwen3.5-9B` (`Q4_K_M`)** at **`41.6–41.7 tok/s` (`30–32 °C`)** — zero text or metrics altered.  
-> **Full 93 s cold-boot video (metadata-free, 8.3 MiB):** [`docs/llm-efi-rtx2070s-demo.mp4`](docs/llm-efi-rtx2070s-demo.mp4) · **Standalone hardware photo:** [`docs/rtx2070s-live-hardware.jpg`](docs/rtx2070s-live-hardware.jpg)
+> **Full 93 s cold-boot video (metadata-free, 8.2 MiB):** [`docs/llm-efi-rtx2070s-demo.mp4`](docs/llm-efi-rtx2070s-demo.mp4) · **Standalone hardware photo:** [`docs/rtx2070s-live-hardware.jpg`](docs/rtx2070s-live-hardware.jpg)
 
 <details>
 <summary>Clean 1920×1080 OVMF UEFI UI Preview (CPU/AVX2 host fallback mode)</summary>
@@ -29,8 +30,8 @@ Measured on physical hardware (`Intel Core i7-9700KF`, `NVIDIA GeForce RTX 2070 
 
 | Model | Quant | GDDR6 Staged | Parity Oracle | Speed (`decode`) | TTFT | Die Temp | Notes |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`Qwen3.5-9B`** | `Q4_K_M` | `4797 / 8192 MiB` (423 matrices) | **14/14 PASSED** (`min cos = 0.9965`) | **`41.6 tok/s`** (`PEAK 41.7`) | `201–236 ms` | `32 °C` | Recommended flagship model for 8 GiB Turing |
-| `Qwen3-4B-abliterated` | `Q2_K` | `2408 / 8192 MiB` (333 matrices) | **13/13 PASSED** (`min cos = 0.9977`) | `66–101 tok/s` (`PEAK 107.7`, `SP+340`) | `105–135 ms` | `35 °C` | Fast smoke test; `Q2_K` quality is limited compared to `Q4_K_M` |
+| **`Qwen3.5-9B`** | `Q4_K_M` | `4,797 / 8,192 MiB` (423 matrices) | **14/14 PASSED** (`min cos = 0.9965`) | **`41.6 tok/s`** (`PEAK 41.7`) | `201–236 ms` | `30–32 °C` | Recommended flagship model for 8 GiB Turing |
+| `Qwen3-4B-abliterated` | `Q2_K` | `2,408 / 8,192 MiB` (333 matrices) | **13/13 PASSED** (`min cos = 0.9977`) | `66–101 tok/s` (`PEAK 107.7`, `SP+340`) | `105–135 ms` | `35 °C` | Fast smoke test; `Q2_K` quality is limited compared to `Q4_K_M` |
 
 ---
 
@@ -145,7 +146,7 @@ llm.efi/
 ├── .github/       # CI workflow (build + QEMU test + binary hygiene) & GPU report template
 ├── arch/x86_64/   # boot.S, isr.S, ap_trampoline.S, uefi_boot.c, gop_term.c,
 │                  # console.c, idt.c, smp.c, xhci_hid.c, mouse.c, nv_direct.c
-├── docs/          # Cockpit preview screenshot (OVMF UEFI 1080p)
+├── docs/          # Hero banner, real-hardware photo, 93 s demo video, OVMF preview
 ├── include/       # Minimal freestanding headers + pre-generated nv_sass_kernels.h
 ├── kernel/        # main.c, memory.c, string.c, sha256.c
 ├── services/      # Minimal interactive shell (shell.c)
