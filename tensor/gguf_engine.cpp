@@ -26,6 +26,10 @@ static inline void persist_note_pin(const char *) {}
 static inline void sgf_orbital_ingest(const char *, const char *, bool) {}
 static inline void sgf_record_tokens_seen(uint32_t) {}
 static inline uint32_t sgf_orbital_recall(const char *, uint32_t, char *, size_t) { return 0U; }
+/* Freestanding C++20: skip <mm_malloc.h> (references host malloc/free under GCC 15+). */
+#ifndef _MM_MALLOC_H_INCLUDED
+#define _MM_MALLOC_H_INCLUDED
+#endif
 #include <immintrin.h>
 
 namespace ring0_gguf {
