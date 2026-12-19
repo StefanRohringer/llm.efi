@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify zero forbidden binaries or secrets tracked
+        run: |
+          set -euo pipefail
+          BAD=$(git ls-files | grep -iE '\.(bin|gguf|img|iso|efi|elf|pt|safetensors|nbn|g0[0-9]|g1[0-9]|key|pem|crt)$|(^|/)\.env(\.|$)' || true)
+          if [ -n "$BAD" ]; then
+            echo "::error::Forbidden binary or secret file(s) tracked in git:"
+            echo "$BAD"
+            exit 1
+          fi
+          echo "Hygiene check passed: zero firmware, weights, images, or secrets tracked."
+
+      - name: Install build and QEMU/OVMF dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential python3 qemu-system-x86 ovmf
+
+      - name: Check Python tooling syntax
+        run: python3 -m py_compile tools/*.py
+
+      - name: Build bare-metal kernel and UEFI PE32+ bootloader
+        run: |
+          make -j"$(nproc)" all
+          ls -lh build/llmefi64.elf build/llmefi.elf build/BOOTX64.EFI
+
+      - name: Run headless QEMU self-test (SMP + SIMD + GMMU v2 + SASS QMD)
+        run: |
+          set -euo pipefail
+          timeout 120 make test | tee qemu_selftest.log
+          grep -q "PASSED" qemu_selftest.log
+          grep -q "GMMU" qemu_selftest.log
+          grep -q "SASS" qemu_selftest.log

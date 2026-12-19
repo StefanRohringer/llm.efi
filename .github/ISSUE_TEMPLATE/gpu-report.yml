@@ -1,0 +1,63 @@
+name: GPU Hardware Test Report
+description: Report a real-hardware UEFI USB boot result for a Turing, Ampere, or Ada GPU
+title: "[GPU] <Model> (<Chip>, <PCI ID>): <PASS|PARTIAL|FAIL>"
+labels: ["hardware-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing `llm.efi` on real hardware!
+        **Reminder:** Please do **not** attach NVIDIA firmware binaries (`*.bin`), disk images, or photos containing personal desk items / credentials.
+  - type: input
+    id: gpu_model
+    attributes:
+      label: GPU Model & Chip
+      placeholder: "e.g. GeForce RTX 2080 SUPER (TU104)"
+    validations:
+      required: true
+  - type: input
+    id: pci_id
+    attributes:
+      label: PCI Vendor:Device ID
+      placeholder: "e.g. 10de:1e81"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Overall Result
+      options:
+        - "PASS (GPU live + LLM tokens generated)"
+        - "PARTIAL (GPU detected / GSP or GMMU ok, inference issue)"
+        - "FAIL (Boot or GSP-RM init failed)"
+    validations:
+      required: true
+  - type: input
+    id: motherboard
+    attributes:
+      label: Motherboard, CPU & UEFI Settings
+      placeholder: "e.g. B450 / Ryzen 5 5600 / Above 4G Decoding ON / ReBAR OFF"
+    validations:
+      required: true
+  - type: input
+    id: nvfw_ver
+    attributes:
+      label: NVFW.BIN Driver Version
+      placeholder: "e.g. 535.113.01 (tu10x-only or universal)"
+    validations:
+      required: true
+  - type: input
+    id: model_perf
+    attributes:
+      label: Model, Quantization & tok/s (if inference ran)
+      placeholder: "e.g. Qwen3.5-9B Q4_K_M — 41.6 tok/s, TTFT 201 ms, 32 C"
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output of `nvgpu fw`, `nvgpu boot`, `nvgpu gmmu`, and `nvgpu`
+      description: Paste COM1 serial output or transcribe key error lines.
+      render: text
+    validations:
+      required: true

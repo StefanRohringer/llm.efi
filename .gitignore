@@ -1,0 +1,45 @@
+# Build outputs & compiled binaries
+build/
+*.o
+*.d
+*.elf
+*.efi
+*.EFI
+
+# Disk images, model weights & local vendor firmware (NEVER commit!)
+*.img
+*.IMG
+*.img.*
+*.iso
+*.ISO
+*.gguf
+*.GGUF
+*.bin
+*.BIN
+*.nbn
+*.NBN
+*.G0[0-9]
+*.G1[0-9]
+*.g0[0-9]
+*.g1[0-9]
+*.pt
+*.safetensors
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local secrets & editor metadata
+.env
+.env.*
+*.key
+*.pem
+*.crt
+*.log
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
